@@ -147,6 +147,7 @@ francobarberia/
 │  │  ├─ useScrollLock.js
 │  │  └─ useScrolled.js
 │  ├─ utils/
+│  │  ├─ asset.js
 │  │  ├─ cn.js
 │  │  ├─ format.js
 │  │  └─ links.js
@@ -172,13 +173,12 @@ src/services/bookingService.js
 
 ### 6.1 `App.jsx` (composition root)
 
-Es el único lugar que conoce el ensamblado completo. Hace tres cosas:
+Es el único lugar que conoce el ensamblado completo. Hace dos cosas:
 
-1. Deriva la marca (`brand`) desde `site.config.js`.
-2. Pasa navegación y CTA al header.
-3. Compone `PageShell → SiteHeader → main → LandingPage → SiteFooter`.
+1. Compone `PageShell → main → LandingPage → SiteFooter`.
+2. Pasa marca, navegación y servicios al pie.
 
-No contiene estilos ni lógica de negocio.
+No contiene estilos ni lógica de negocio. `LandingPage` deriva la marca y ubica el header entre el banner y el resto del contenido.
 
 ### 6.2 `content/`
 
@@ -188,7 +188,7 @@ Fuente única de verdad. Módulos planos con objetos exportados. Sin imports de 
 |---|---|
 | `site.config.js` | Marca, contacto, dirección, horarios, redes, descripción |
 | `navigation.js` | Links del navbar + CTA |
-| `hero.js` | Título, subtítulo, CTAs, indicadores, disponibilidad, imagen opcional |
+| `hero.js` | Título, lead, CTAs, imagen del salón y copy de presentación del barbero |
 | `haircuts.js` | 7 cortes con tags, precio, `tone` del placeholder |
 | `services.js` | 7 servicios con precio, duración, extras y destacado |
 | `faqs.js` | 7 preguntas/respuestas + texto de cierre |
@@ -207,7 +207,7 @@ Cada sección:
 
 | Sección | id / ancla | Responsabilidad |
 |---|---|---|
-| `Hero` | `#inicio` | Propuesta de valor + CTA principal + prueba de confianza |
+| `Hero` | `#inicio` | Banner a ancho completo con foto y texto superpuesto; debajo va el nav y luego la presentación del barbero |
 | `FeaturedCuts` | `#cortes` | Carrusel de trabajos con reserva directa por corte |
 | `Services` | `#servicios` | Carta de precios y duración |
 | `Faq` | `#faq` | Resolución de objeciones |
@@ -242,6 +242,7 @@ Primitivas genéricas, reutilizables y sin datos. Ver catálogo en la sección 7
 | Utilidad | Función |
 |---|---|
 | `cn(...classes)` | Une clases ignorando falsy |
+| `asset(path)` | Resuelve un archivo de `public/` contra `import.meta.env.BASE_URL` |
 | `buildWhatsAppLink(number, message)` | `wa.me` con mensaje prellenado |
 | `buildPhoneLink(phone)` | `tel:` normalizado |
 | `buildMailtoLink(email, subject, body)` | `mailto:` con query |
@@ -318,9 +319,11 @@ content/*.js ──► sección (features/landing/sections/*) ──► primitiv
 
 ### Hero — `hero.js`
 
-`eyebrow`, `titleLines[]`, `accentLine` (índice de la línea destacada), `lead`, `primaryCta`, `secondaryCta`, `availability`, `image: { src?, alt }`, `stats[] { value, label }`.
+`eyebrow`, `titleLines[]`, `lead`, `primaryCta`, `secondaryCta`, `image: { src?, alt, eyebrow }`, `about: { eyebrow, experience, bio }`.
 
-Si `image.src` existe, el hero renderiza foto real; si no, muestra el placeholder con monograma.
+La identidad del barbero (nombre, apellido, rol y foto) vive en `site.config.js` → `site.barber`. La dirección y los horarios del overlay se derivan de `site.contact` y `site.hours`, sin duplicarse.
+
+Si `image.src` existe, el hero renderiza la foto del salón; si no, muestra el placeholder con monograma y rayas. El bloque de presentación usa la foto del barbero con el mismo fallback de iniciales.
 
 ### Cortes — `haircuts.js`
 
@@ -407,7 +410,7 @@ Pendiente: `og-image.jpg`, favicon de alta resolución, auditoría Lighthouse co
 | 0. Setup | Estructura, tokens, alias `@`, limpieza del scaffold, metadata base | ✅ |
 | 1. Base visual | reset, tokens, tipografía, Container, Section, SectionHeading, Button, Icon, Badge, VisuallyHidden | ✅ |
 | 2. Shell | PageShell + skip link, SiteHeader sticky con scroll-spy, MobileMenu accesible, SiteFooter | ✅ |
-| 3. Hero | Layout 2 columnas, CTAs, stats, placeholder/foto opcional, disponibilidad | ✅ |
+| 3. Hero | Layout 2 columnas, CTAs, imagen del salón con overlay de datos, presentación del barbero | ✅ |
 | 4. Carrusel | `useCarousel` + `Carousel` genérico + cards de cortes | ✅ |
 | 5. Servicios | Carta de precios responsive con aside sticky | ✅ |
 | 6. FAQ | `Accordion` accesible + sección | ✅ |

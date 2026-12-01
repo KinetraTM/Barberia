@@ -13,7 +13,7 @@ Referencia visual y técnica del proyecto. Todo valor relevante vive en `src/sty
 3. **Contraste por capas.** Fondo → superficie → superficie elevada. Las cards se separan con bordes de baja opacidad, no con sombras fuertes.
 4. **Serif para emoción, sans para acción.** Títulos en serif con itálica en la palabra clave; navegación, botones y etiquetas en sans mayúscula con tracking amplio.
 5. **Aire.** Secciones con padding vertical fluido y mucho espacio entre bloques; el lujo se percibe en el vacío.
-6. **Detalles de oficio.** Líneas de 1 px, numeración editorial (`01`, `02`), marco desplazado en la imagen del hero, grillas de mapa.
+6. **Detalles de oficio.** Líneas de 1 px, numeración editorial (`01`, `02`), overlay de datos sobre la imagen del hero, grillas de mapa.
 
 ---
 
@@ -253,14 +253,12 @@ Micro-interacción: el icono de la derecha se desplaza `2px` en hover; el botón
 
 ### 5.4 Hero
 
-- Fondo con dos radiales latón de baja opacidad (12 % y 6 %).
-- Título en dos líneas, la segunda en itálica latón.
-- Stats separados por `border-top`, valor serif `1.55rem`, label `.66rem` con `.15em`.
-- Media: `aspect-ratio: 4/5`, `max-width: 30rem`, borde y `--shadow-float`.
-- Marco decorativo desplazado: `inset: .9rem -.7rem -.7rem .9rem` con borde latón al 18 %.
-- Textura de rayas diagonales al 3.5 % + monograma gigante al 16 % (placeholder).
-- Pill de disponibilidad: vidrio `rgba(11,10,9,.72)` + blur, punto verde con halo.
-- “Est. 2015” vertical solo en `lg`, rotado 180°.
+- Banner full-bleed con foto de fondo (`object-fit: cover`), degradé oscuro y alto responsive `clamp(560px, 88svh, 820px)`.
+- Todo el texto del hero va superpuesto al pie del banner: eyebrow con guion latón, título en Bevan, lead y CTAs.
+- Fila inferior con eyebrow latón-soft y datos de dirección/horarios con iconos `pin` / `clock`. Se derivan de `site.contact` y `site.hours`.
+- Debajo del banner se renderiza el `SiteHeader` sticky y, después, el bloque “El barbero y el lugar” dentro de un `Container`.
+- Placeholder: rayas diagonales latón al 14 % + monograma al 60 %.
+- Bloque “El barbero y el lugar”: foto (`380px` de ancho y `400px` de alto desde `md`) y copy a la derecha.
 
 ### 5.5 Cards de cortes
 
@@ -380,7 +378,7 @@ Hover solo tiene sentido con puntero: los efectos no dependen de `:hover` para f
 
 Mientras no existan fotos reales:
 
-- **Hero:** degradé latón + rayas diagonales + monograma “F”. Al setear `hero.image.src`, la foto reemplaza el placeholder sin tocar CSS.
+- **Hero:** rayas diagonales latón + monograma “F”. Al setear `hero.image.src`, la foto reemplaza el placeholder sin tocar CSS. La foto del barbero usa el mismo patrón con sus iniciales.
 - **Cortes:** degradé radial por `--tone`, velo inferior y número editorial.
 
 Tones actuales (`content/haircuts.js`): `#3b3024`, `#2f3336`, `#36302f`, `#3d3527`, `#332a26`, `#2b3230`, `#3a2d23`.
