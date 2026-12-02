@@ -279,9 +279,11 @@ Micro-interacción: en hover el botón sube `2px` y en pulsación se escala a `0
 
 - Track `overflow-x: auto` + `scroll-snap-type: x mandatory`, sin scrollbar visible.
 - Gap `1.25rem`; 1 card / 2 (640 px) / 3 (1024 px).
-- Toolbar inferior: dots a la izquierda, flechas a la derecha (solo ≥768 px).
+- Toolbar inferior: dots a la izquierda; pausa/reanudar y flechas a la derecha.
+- Flechas circulares de `2.75rem` visibles desde 768 px; pausa/reanudar siempre visible (el movimiento debe poder detenerse en móvil).
 - Dot inactivo `.45rem` gris; activo se estira a `1.5rem` y toma latón.
-- Flechas circulares de `2.75rem` con borde tenue; hover latón; `disabled` al 35 %.
+- Autoplay controlado: avanza una página cada 6 s, se pausa en hover, foco, pestaña oculta y fuera de pantalla, y se apaga con `prefers-reduced-motion`.
+- Flechas con borde tenue; hover latón; `disabled` al 35 %.
 
 ### 5.7 Acordeón
 
@@ -341,7 +343,7 @@ Hover solo tiene sentido con puntero: los efectos no dependen de `:hover` para f
 - Solo se animan `opacity` y `transform`. El acordeón usa `grid-template-rows: 0fr → 1fr` (no anima `height`).
 - Entradas por scroll: un `Reveal` por encabezado de sección y un `Stagger` por grupo de filas o tarjetas, siempre `viewport={{ once: true, amount: .2 }}`.
 - Movimiento que responde a la acción: drawer (`AnimatePresence`), acordeón, subrayado del nav, flechas y hover de CTAs.
-- El carrusel de cortes es un marquee continuo con `requestAnimationFrame`: pausa en hover, foco y arrastre, y se detiene con `prefers-reduced-motion`.
+- El carrusel de cortes usa scroll nativo con `scroll-snap`: el swipe y el trackpad lo resuelven sin JS; flechas y dots sólo mueven `scrollLeft`. Auto-avanza una página cada 6 s con botón de pausa, pausa en hover/foco/fuera de pantalla/pestaña oculta, y se detiene con `prefers-reduced-motion` (ahí el salto es instantáneo).
 - `prefers-reduced-motion: reduce` neutraliza las transiciones CSS en `global.css` y motion omite los desplazamientos, conservando solo el fundido.
 
 ---
@@ -419,7 +421,7 @@ Reglas al reemplazar una foto: WebP, lado mayor ≤ 1400 px (1920 px el banner),
 - ❌ Textos de negocio dentro de JSX.
 - ❌ `!important`, `z-index: 9999` o `position: absolute` sin contenedor relativo.
 - ❌ Sombras grandes para separar bloques (se usa borde + capas de fondo).
-- ❌ Autoplay de carrusel.
+- ❌ Autoplay sin control: el carrusel de cortes sólo auto-avanza con botón de pausa, pausa en hover/foco/fuera de pantalla/pestaña oculta y respeto de `prefers-reduced-motion`.
 - ❌ Iframe de Google Maps cargado en el primer render.
 - ❌ Tipografías externas sin self-hosting.
 - ❌ Grids con `1fr` sin `minmax(0, 1fr)` (causa overflow con contenido largo).
