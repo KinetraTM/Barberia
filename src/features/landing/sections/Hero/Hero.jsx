@@ -7,12 +7,7 @@ import Button from "@/components/ui/Button/Button";
 import Container from "@/components/ui/Container/Container";
 import Icon from "@/components/ui/Icon/Icon";
 import Reveal from "@/components/ui/Reveal/Reveal";
-import {
-  heroMedia,
-  heroMeta,
-  heroSequence,
-  stampLine,
-} from "@/utils/motion";
+import { heroMedia, heroMeta, heroSequence, stampLine } from "@/utils/motion";
 import styles from "./Hero.module.css";
 
 const { address } = site.contact;
@@ -81,11 +76,7 @@ function HeroMedia() {
             >
               {hero.primaryCta.label}
             </Button>
-            <Button
-              href={hero.secondaryCta.href}
-              variant="secondary"
-              size="lg"
-            >
+            <Button href={hero.secondaryCta.href} variant="secondary" size="lg">
               {hero.secondaryCta.label}
             </Button>
           </m.div>
@@ -122,6 +113,17 @@ export function BarberAbout() {
 
   return (
     <Reveal className={styles.about}>
+      <div className={styles.aboutContent}>
+        <p className={styles.aboutEyebrow}>{hero.about.eyebrow}</p>
+        <h2 className={styles.aboutName}>
+          {barber.name} {barber.surname}
+        </h2>
+        <p className={styles.aboutRole}>
+          {barber.role} · {hero.about.experience}
+        </p>
+        <p className={styles.aboutBio}>{hero.about.bio}</p>
+      </div>
+
       <div className={styles.aboutMedia}>
         {failed ? (
           <span className={styles.aboutMonogram} aria-hidden="true">
@@ -136,27 +138,6 @@ export function BarberAbout() {
             onError={() => setFailed(true)}
           />
         )}
-      </div>
-
-      <div className={styles.aboutContent}>
-        <p className={styles.aboutEyebrow}>{hero.about.eyebrow}</p>
-        <h2 className={styles.aboutName}>
-          {barber.name} {barber.surname}
-        </h2>
-        <p className={styles.aboutRole}>
-          {barber.role} · {hero.about.experience}
-        </p>
-        <p className={styles.aboutBio}>{hero.about.bio}</p>
-
-        <a
-          className={styles.aboutLocation}
-          href={site.contact.mapsUrl}
-          target="_blank"
-          rel="noreferrer noopener"
-        >
-          <Icon name="pin" size={16} />
-          {addressLine}
-        </a>
       </div>
     </Reveal>
   );
