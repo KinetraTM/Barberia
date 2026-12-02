@@ -1,5 +1,5 @@
-import imagenHeader from "../components/trabajos/foto1.jpeg";
-import imageBarber from "../components/trabajos/foto3.jpeg";
+import imagenHeader from "../components/trabajos/baner-barberia.webp";
+import imageBarber from "../components/trabajos/foto3.webp";
 
 export const hero = {
   eyebrow: "Córdoba · desde 2015",

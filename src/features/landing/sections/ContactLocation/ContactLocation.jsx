@@ -3,6 +3,7 @@ import { location } from '@/content/location'
 import Container from '@/components/ui/Container/Container'
 import { LocationMap } from '@/components/ui/LocationMap/LocationMap'
 import Icon from '@/components/ui/Icon/Icon'
+import Reveal, { Stagger, StaggerItem } from '@/components/ui/Reveal/Reveal'
 import Section from '@/components/ui/Section/Section'
 import SectionHeading from '@/components/ui/SectionHeading/SectionHeading'
 import styles from './ContactLocation.module.css'
@@ -23,10 +24,12 @@ export default function ContactLocation() {
   return (
     <Section id="ubicacion">
       <Container>
-        <SectionHeading title={location.title} subtitle={location.subtitle} />
+        <Reveal>
+          <SectionHeading title={location.title} subtitle={location.subtitle} />
+        </Reveal>
 
-        <div className={styles.layout}>
-          <div className={styles.address}>
+        <Stagger className={styles.layout}>
+          <StaggerItem className={styles.address}>
             <p className={styles.street}>{address.street}</p>
             <p className={styles.city}>
               {address.area}, {address.city} · {address.postalCode}
@@ -42,12 +45,12 @@ export default function ContactLocation() {
               <Icon name="pin" size={18} />
               {location.mapCta}
             </a>
-          </div>
+          </StaggerItem>
 
-          <div className={styles.map}>
+          <StaggerItem className={styles.map}>
             <LocationMap address={fullAddress} />
-          </div>
-        </div>
+          </StaggerItem>
+        </Stagger>
       </Container>
     </Section>
   )

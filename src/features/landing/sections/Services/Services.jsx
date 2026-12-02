@@ -2,6 +2,10 @@ import { services } from "@/content/services";
 import { serviceBookingHref } from "@/content/booking";
 import { formatDuration, formatPrice } from "@/utils/format";
 import Container from "@/components/ui/Container/Container";
+import Reveal, {
+  Stagger,
+  StaggerItem,
+} from "@/components/ui/Reveal/Reveal";
 import Section from "@/components/ui/Section/Section";
 import SectionHeading from "@/components/ui/SectionHeading/SectionHeading";
 import Stamp from "@/components/ui/Stamp/Stamp";
@@ -11,15 +15,15 @@ export default function Services() {
   return (
     <Section id="servicios" tone="tinted">
       <Container>
-        <div className={styles.head}>
+        <Reveal className={styles.head}>
           <SectionHeading title={services.title} subtitle={services.subtitle} />
 
           <p className={styles.note}>{services.note}</p>
-        </div>
+        </Reveal>
 
-        <ul className={styles.list}>
+        <Stagger as="ul" className={styles.list} amount={0.1}>
           {services.items.map((service) => (
-            <li key={service.id} className={styles.item}>
+            <StaggerItem as="li" key={service.id} className={styles.item}>
               <div className={styles.itemTop}>
                 <h3 className={styles.name}>{service.name}</h3>
                 <span className={styles.leader} aria-hidden="true" />
@@ -48,9 +52,9 @@ export default function Services() {
               >
                 Reservar este servicio
               </a>
-            </li>
+            </StaggerItem>
           ))}
-        </ul>
+        </Stagger>
       </Container>
     </Section>
   );

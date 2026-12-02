@@ -1,5 +1,3 @@
-import { asset } from "@/utils/asset";
-
 /**
  * Configuración global del sitio.
  * Única fuente de verdad para marca, contacto, horarios y redes.
@@ -14,12 +12,11 @@ export const site = {
     "Cortes, barba y afeitado a navaja con la calma de un oficio que se aprende con los años.",
   established: 2015,
 
-  /* Editá estos datos cuando tengas la foto y el apellido reales */
+  /* La foto del barbero vive en `hero.about.image`. */
   barber: {
     name: "Franco",
     surname: "Moreno",
     role: "Barbero y fundador",
-    photo: asset("images/barbero.jpg"),
   },
 
   contact: {
