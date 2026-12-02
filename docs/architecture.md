@@ -271,7 +271,7 @@ Frontera de I/O deliberadamente vacía. Cuando se agregue formulario o reserva:
 | `Container` | `as`, `size` (`default`/`narrow`/`wide`) | Ancho máximo + gutter fluido |
 | `Section` | `id`, `as`, `spacing` (`default`/`compact`/`flush`), `tone` (`default`/`tinted`), `hairline` | Wrapper semántico con padding y divisor superior |
 | `SectionHeading` | `eyebrow`, `title`, `subtitle`, `align`, `level`, `id` | h2 por defecto |
-| `Carousel` | `items`, `renderItem`, `getKey`, `ariaLabel` | Scroll-snap nativo + flechas, dots y live region |
+| `Carousel` | `items`, `renderItem`, `getKey`, `ariaLabel`, `interval`, `labels` | Scroll-snap nativo + flechas, dots, live region y autoplay con pausa (`hover`, foco, offscreen, pestaña oculta, reduced motion) |
 | `Accordion` | `items` (`{id,title,content}`), `defaultOpenId`, `allowMultiple` | Apertura simple, ARIA completo |
 | `Badge` | `tone` (`default`/`accent`/`muted`) | Etiquetas cortas |
 | `Icon` | `name`, `size`, `title` | Set inline; marcas con relleno |
@@ -449,7 +449,7 @@ Pendiente: `og-image.jpg`, favicon de alta resolución, auditoría Lighthouse co
 | Sin tests | Regresiones en hooks | Priorizar tests de `useCarousel`, `format` y `links` (Vitest) si el proyecto crece |
 | Breakpoints literales | Repetición de valores | Convención documentada; `postcss-custom-media` si molesta |
 | Migración a TS | Refactors costosos si se posterga mucho | Estructura ya tipable por archivo; migrar por capas |
-| Animaciones | Accesibilidad y performance | `MotionConfig reducedMotion="user"` + `useReducedMotion` en el marquee; sólo `opacity`/`transform` |
+| Animaciones | Accesibilidad y performance | `MotionConfig reducedMotion="user"` + `useReducedMotion` para saltos sin `smooth` en el carrusel; sólo `opacity`/`transform` |
 | Peso de imágenes | Carga inicial | `baner-barberia.jpg` ~1.85 MB: convertir a WebP (~250 kB) antes de publicar |
 
 ---

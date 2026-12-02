@@ -1,270 +1,188 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { cn } from '@/utils/cn'
 import Icon from '@/components/ui/Icon/Icon'
+import VisuallyHidden from '@/components/ui/VisuallyHidden/VisuallyHidden'
+import { useCarousel } from '@/hooks/useCarousel'
+import { useReducedMotion } from '@/hooks/useReducedMotion'
 import styles from './Carousel.module.css'
 
-const TWEEN_MS = 340
-const MAX_FRAME_MS = 64
-
-const wrap = (value, half) => ((value % half) + half) % half
+const DEFAULT_INTERVAL = 6000
 
 /**
- * Marquee continuo controlable: duplica los items y desplaza la pista en bucle
- * infinito con requestAnimationFrame. Los botones y el arrastre mueven el mismo
- * offset, así que la navegación manual se suma al movimiento automático sin
- * reiniciarlo ni saltar.
+ * Carrusel genérico. No conoce el contenido: recibe items + renderItem.
+ *
+ * - El desplazamiento es scroll nativo con snap (swipe, trackpad y teclado);
+ *   flechas y dots sólo mueven `scrollLeft`.
+ * - Autoplay controlado: avanza una página por `interval`, se pausa en hover,
+ *   foco, pestaña oculta o fuera de pantalla, y se apaga con
+ *   `prefers-reduced-motion`. El botón de pausa está siempre disponible.
  */
 export default function Carousel({
   items,
   renderItem,
   getKey = (item) => item.id,
-  ariaLabel = 'Galería',
-  duration = 34,
-  labels = { previous: 'Anterior', next: 'Siguiente' },
+  ariaLabel = 'Carrusel',
+  interval = DEFAULT_INTERVAL,
+  labels = {
+    previous: 'Ver anteriores',
+    next: 'Ver siguientes',
+    pause: 'Pausar carrusel',
+    play: 'Reanudar carrusel',
+  },
   className,
 }) {
-  const viewportRef = useRef(null)
-  const trackRef = useRef(null)
-  const offsetRef = useRef(0)
-  const halfRef = useRef(0)
-  const stepRef = useRef(0)
-  const frameRef = useRef(0)
-  const tweenRef = useRef(0)
-  const lastTimeRef = useRef(0)
-  const dragRef = useRef(null)
-  const reducedRef = useRef(false)
-  const pausedRef = useRef({ hover: false, focus: false, drag: false, tween: false })
+  const reducedMotion = useReducedMotion()
+  const {
+    trackRef,
+    index,
+    maxIndex,
+    pageCount,
+    next,
+    prev,
+    goTo,
+    handleScroll,
+    canPrev,
+    canNext,
+  } = useCarousel(items?.length ?? 0)
 
-  const count = items.length
-  const doubled = [...items, ...items]
-
-  const apply = () => {
-    const track = trackRef.current
-    if (!track) return
-    track.style.transform = reducedRef.current
-      ? ''
-      : `translate3d(${-offsetRef.current}px, 0, 0)`
-  }
+  const rootRef = useRef(null)
+  const [playing, setPlaying] = useState(true)
+  const [hovered, setHovered] = useState(false)
+  const [focused, setFocused] = useState(false)
+  const [onScreen, setOnScreen] = useState(false)
+  const [tabVisible, setTabVisible] = useState(() => !document.hidden)
 
   useEffect(() => {
-    const track = trackRef.current
-    const viewport = viewportRef.current
-    if (!track) return
+    const node = rootRef.current
+    if (!node) return
 
-    const measure = () => {
-      const slides = track.children
-      let half = 0
-      for (let index = 0; index < count; index += 1) {
-        half += slides[index]?.getBoundingClientRect().width ?? 0
-      }
-      halfRef.current = half
-      stepRef.current = slides[0]?.getBoundingClientRect().width ?? 0
-      offsetRef.current = half ? wrap(offsetRef.current, half) : 0
-      apply()
-    }
+    const observer = new IntersectionObserver(
+      ([entry]) => setOnScreen(entry.isIntersecting),
+      { threshold: 0.25 },
+    )
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [])
 
-    const tick = (time) => {
-      frameRef.current = requestAnimationFrame(tick)
-      const half = halfRef.current
-      if (!half) return
-      const delta = lastTimeRef.current
-        ? Math.min(time - lastTimeRef.current, MAX_FRAME_MS)
-        : 0
-      lastTimeRef.current = time
-      const paused = pausedRef.current
-      if (!paused.hover && !paused.focus && !paused.drag && !paused.tween) {
-        offsetRef.current = wrap(
-          offsetRef.current + (half / (duration * 1000)) * delta,
-          half,
-        )
-      }
-      apply()
-    }
+  useEffect(() => {
+    const onVisibilityChange = () => setTabVisible(!document.hidden)
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    return () =>
+      document.removeEventListener('visibilitychange', onVisibilityChange)
+  }, [])
 
-    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+  const rotating =
+    playing &&
+    !reducedMotion &&
+    !hovered &&
+    !focused &&
+    onScreen &&
+    tabVisible &&
+    maxIndex > 0
 
-    const start = () => {
-      cancelAnimationFrame(frameRef.current)
-      lastTimeRef.current = 0
-      frameRef.current = requestAnimationFrame(tick)
-    }
+  useEffect(() => {
+    if (!rotating) return
 
-    const stop = () => {
-      cancelAnimationFrame(frameRef.current)
-      track.style.transform = ''
-    }
+    const id = setInterval(() => {
+      goTo(index >= maxIndex ? 0 : index + 1)
+    }, interval)
 
-    reducedRef.current = motionQuery.matches
-    measure()
-    if (!reducedRef.current) start()
-
-    const observer = new ResizeObserver(measure)
-    observer.observe(track)
-
-    const onMotionChange = (event) => {
-      reducedRef.current = event.matches
-      if (event.matches) {
-        stop()
-        if (viewport) viewport.scrollLeft = offsetRef.current
-      } else {
-        start()
-      }
-      apply()
-    }
-
-    motionQuery.addEventListener('change', onMotionChange)
-
-    return () => {
-      cancelAnimationFrame(frameRef.current)
-      cancelAnimationFrame(tweenRef.current)
-      observer.disconnect()
-      motionQuery.removeEventListener('change', onMotionChange)
-    }
-  }, [count, duration])
-
-  const stepBy = (direction) => {
-    const half = halfRef.current
-    const step = stepRef.current
-    if (!half || !step) return
-
-    if (reducedRef.current) {
-      viewportRef.current?.scrollBy({
-        left: direction * step,
-        behavior: 'smooth',
-      })
-      return
-    }
-
-    cancelAnimationFrame(tweenRef.current)
-    const start = offsetRef.current
-    const target = start + direction * step
-    const startedAt = performance.now()
-    pausedRef.current.tween = true
-
-    const animate = (now) => {
-      const progress = Math.min(1, (now - startedAt) / TWEEN_MS)
-      const eased = 1 - (1 - progress) ** 3
-      // Envolver en cada frame es invisible: la copia duplicada hace que la
-      // posición `offset` y `offset ± media pista` se rendericen igual.
-      offsetRef.current = wrap(start + (target - start) * eased, half)
-      apply()
-      if (progress < 1) {
-        tweenRef.current = requestAnimationFrame(animate)
-        return
-      }
-      pausedRef.current.tween = false
-    }
-
-    tweenRef.current = requestAnimationFrame(animate)
-  }
-
-  const handlePointerEnter = (event) => {
-    if (event.pointerType === 'mouse') pausedRef.current.hover = true
-  }
-
-  const handlePointerLeave = (event) => {
-    if (event.pointerType === 'mouse') pausedRef.current.hover = false
-    endDrag(event)
-  }
-
-  const handleFocus = (event) => {
-    let visible = true
-    try {
-      visible = event.target.matches(':focus-visible')
-    } catch {
-      visible = false
-    }
-    if (visible) pausedRef.current.focus = true
-  }
+    return () => clearInterval(id)
+  }, [rotating, interval, index, maxIndex, goTo])
 
   const handleBlur = (event) => {
-    if (!event.currentTarget.contains(event.relatedTarget)) {
-      pausedRef.current.focus = false
-    }
+    if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false)
   }
 
-  const handlePointerDown = (event) => {
-    if (reducedRef.current) return
-    if (event.pointerType === 'mouse' && event.button !== 0) return
-    cancelAnimationFrame(tweenRef.current)
-    pausedRef.current.tween = false
-    pausedRef.current.drag = true
-    dragRef.current = {
-      id: event.pointerId,
-      x: event.clientX,
-      offset: offsetRef.current,
-    }
-    viewportRef.current?.setPointerCapture(event.pointerId)
-  }
+  if (!items || items.length === 0) return null
 
-  const handlePointerMove = (event) => {
-    const drag = dragRef.current
-    if (!drag || drag.id !== event.pointerId) return
-    const half = halfRef.current
-    if (!half) return
-    offsetRef.current = wrap(drag.offset + (drag.x - event.clientX), half)
-    apply()
-  }
-
-  function endDrag(event) {
-    const drag = dragRef.current
-    if (!drag || drag.id !== event.pointerId) return
-    dragRef.current = null
-    pausedRef.current.drag = false
-    if (viewportRef.current?.hasPointerCapture(event.pointerId)) {
-      viewportRef.current.releasePointerCapture(event.pointerId)
-    }
-  }
-
-  if (count === 0) return null
+  const canToggle = maxIndex > 0 && !reducedMotion
 
   return (
-    <div className={cn(styles.root, className)}>
+    <div
+      ref={rootRef}
+      className={cn(styles.root, className)}
+      onPointerEnter={() => setHovered(true)}
+      onPointerLeave={() => setHovered(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={handleBlur}
+    >
       <div
-        ref={viewportRef}
+        ref={trackRef}
         className={styles.viewport}
+        onScroll={handleScroll}
         role="group"
         aria-roledescription="carrusel"
         aria-label={ariaLabel}
-        onPointerEnter={handlePointerEnter}
-        onPointerLeave={handlePointerLeave}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={endDrag}
-        onPointerCancel={endDrag}
-        onFocus={handleFocus}
-        onBlur={handleBlur}
+        tabIndex={0}
       >
-        <div ref={trackRef} className={styles.track}>
-          {doubled.map((item, position) => (
-            <div
-              key={`${getKey(item)}-${position}`}
-              className={styles.slide}
-              aria-hidden={position >= count ? 'true' : undefined}
-            >
-              {renderItem(item, position % count)}
-            </div>
-          ))}
-        </div>
+        {items.map((item, position) => (
+          <div
+            key={getKey(item)}
+            className={styles.item}
+            role="group"
+            aria-roledescription="diapositiva"
+            aria-label={`${position + 1} de ${items.length}`}
+          >
+            {renderItem(item, position)}
+          </div>
+        ))}
       </div>
 
-      <div className={styles.controls}>
-        <button
-          type="button"
-          className={styles.control}
-          onClick={() => stepBy(-1)}
-          aria-label={labels.previous}
-        >
-          <Icon name="arrowLeft" size={16} />
-        </button>
-        <button
-          type="button"
-          className={styles.control}
-          onClick={() => stepBy(1)}
-          aria-label={labels.next}
-        >
-          <Icon name="arrowRight" size={16} />
-        </button>
+      <VisuallyHidden aria-live={rotating ? 'off' : 'polite'}>
+        {`Posición ${index + 1} de ${pageCount}`}
+      </VisuallyHidden>
+
+      <div className={styles.toolbar}>
+        <div className={styles.dots}>
+          {Array.from({ length: pageCount }, (_, position) => (
+            <button
+              key={position}
+              type="button"
+              className={cn(
+                styles.dot,
+                position === index && styles.dotActive,
+              )}
+              onClick={() => goTo(position)}
+              aria-label={`Ir a la posición ${position + 1} de ${pageCount}`}
+              aria-current={position === index ? 'true' : undefined}
+            />
+          ))}
+        </div>
+
+        <div className={styles.actions}>
+          {canToggle ? (
+            <button
+              type="button"
+              className={styles.control}
+              onClick={() => setPlaying((current) => !current)}
+              aria-label={playing ? labels.pause : labels.play}
+            >
+              <Icon name={playing ? 'pause' : 'play'} size={18} />
+            </button>
+          ) : null}
+
+          <div className={styles.arrows}>
+            <button
+              type="button"
+              className={styles.control}
+              onClick={prev}
+              disabled={!canPrev}
+              aria-label={labels.previous}
+            >
+              <Icon name="chevronLeft" size={18} />
+            </button>
+            <button
+              type="button"
+              className={styles.control}
+              onClick={next}
+              disabled={!canNext}
+              aria-label={labels.next}
+            >
+              <Icon name="chevronRight" size={18} />
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   )
