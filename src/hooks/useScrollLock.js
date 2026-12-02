@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { useLenis } from 'lenis/react'
 
 /**
  * Bloquea el scroll del documento mientras `locked` sea true
@@ -7,6 +8,8 @@ import { useEffect } from 'react'
  * @param {boolean} locked
  */
 export function useScrollLock(locked) {
+  const lenis = useLenis()
+
   useEffect(() => {
     if (!locked) return
 
@@ -15,6 +18,7 @@ export function useScrollLock(locked) {
     const previousOverflow = body.style.overflow
     const previousPadding = body.style.paddingRight
 
+    lenis?.stop()
     body.style.overflow = 'hidden'
     if (scrollbarWidth > 0) {
       body.style.paddingRight = `${scrollbarWidth}px`
@@ -23,6 +27,7 @@ export function useScrollLock(locked) {
     return () => {
       body.style.overflow = previousOverflow
       body.style.paddingRight = previousPadding
+      lenis?.start()
     }
-  }, [locked])
+  }, [locked, lenis])
 }

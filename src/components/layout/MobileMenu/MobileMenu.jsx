@@ -69,6 +69,7 @@ export default function MobileMenu({ open, onClose, links, brand }) {
           <m.div
             ref={panelRef}
             className={styles.panel}
+            data-lenis-prevent
             role="dialog"
             aria-modal="true"
             aria-label="Menú de navegación"

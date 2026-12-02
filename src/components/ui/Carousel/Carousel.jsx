@@ -1,28 +1,25 @@
 import { useEffect, useRef, useState } from 'react'
 import { cn } from '@/utils/cn'
 import Icon from '@/components/ui/Icon/Icon'
-import VisuallyHidden from '@/components/ui/VisuallyHidden/VisuallyHidden'
 import { useCarousel } from '@/hooks/useCarousel'
-import { useReducedMotion } from '@/hooks/useReducedMotion'
 import styles from './Carousel.module.css'
 
-const DEFAULT_INTERVAL = 6000
-
 /**
- * Carrusel genérico. No conoce el contenido: recibe items + renderItem.
+ * Carrusel continuo. No conoce el contenido: recibe items + renderItem.
  *
- * - El desplazamiento es scroll nativo con snap (swipe, trackpad y teclado);
- *   flechas y dots sólo mueven `scrollLeft`.
- * - Autoplay controlado: avanza una página por `interval`, se pausa en hover,
- *   foco, pestaña oculta o fuera de pantalla, y se apaga con
- *   `prefers-reduced-motion`. El botón de pausa está siempre disponible.
+ * - El track avanza de forma continua por rAF sobre `scrollLeft`; la lista se
+ *   duplica para que el loop sea infinito y sin salto visible.
+ * - El swipe, el arrastre y el trackpad siguen siendo nativos.
+ * - Flechas y dots saltan a una card concreta (con easing) sin detener el
+ *   carrusel de forma permanente; el botón de pausa lo detiene del todo.
+ * - Se pausa al pasar el cursor o al enfocar, fuera de pantalla y con la
+ *   pestaña oculta.
  */
 export default function Carousel({
   items,
   renderItem,
   getKey = (item) => item.id,
   ariaLabel = 'Carrusel',
-  interval = DEFAULT_INTERVAL,
   labels = {
     previous: 'Ver anteriores',
     next: 'Ver siguientes',
@@ -31,26 +28,18 @@ export default function Carousel({
   },
   className,
 }) {
-  const reducedMotion = useReducedMotion()
-  const {
-    trackRef,
-    index,
-    maxIndex,
-    pageCount,
-    next,
-    prev,
-    goTo,
-    handleScroll,
-    canPrev,
-    canNext,
-  } = useCarousel(items?.length ?? 0)
-
+  const count = items?.length ?? 0
   const rootRef = useRef(null)
   const [playing, setPlaying] = useState(true)
   const [hovered, setHovered] = useState(false)
   const [focused, setFocused] = useState(false)
   const [onScreen, setOnScreen] = useState(false)
   const [tabVisible, setTabVisible] = useState(() => !document.hidden)
+
+  const { trackRef, index, next, prev, goTo, beginDrag } = useCarousel(count, {
+    paused: !playing || hovered || focused,
+    active: onScreen && tabVisible,
+  })
 
   useEffect(() => {
     const node = rootRef.current
@@ -71,32 +60,14 @@ export default function Carousel({
       document.removeEventListener('visibilitychange', onVisibilityChange)
   }, [])
 
-  const rotating =
-    playing &&
-    !reducedMotion &&
-    !hovered &&
-    !focused &&
-    onScreen &&
-    tabVisible &&
-    maxIndex > 0
-
-  useEffect(() => {
-    if (!rotating) return
-
-    const id = setInterval(() => {
-      goTo(index >= maxIndex ? 0 : index + 1)
-    }, interval)
-
-    return () => clearInterval(id)
-  }, [rotating, interval, index, maxIndex, goTo])
-
   const handleBlur = (event) => {
     if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false)
   }
 
-  if (!items || items.length === 0) return null
+  if (!items || count === 0) return null
 
-  const canToggle = maxIndex > 0 && !reducedMotion
+  const slides = [...items, ...items]
+  const canToggle = count > 1
 
   return (
     <div
@@ -110,41 +81,41 @@ export default function Carousel({
       <div
         ref={trackRef}
         className={styles.viewport}
-        onScroll={handleScroll}
         role="group"
         aria-roledescription="carrusel"
         aria-label={ariaLabel}
         tabIndex={0}
+        onPointerDown={beginDrag}
+        onTouchStart={beginDrag}
       >
-        {items.map((item, position) => (
-          <div
-            key={getKey(item)}
-            className={styles.item}
-            role="group"
-            aria-roledescription="diapositiva"
-            aria-label={`${position + 1} de ${items.length}`}
-          >
-            {renderItem(item, position)}
-          </div>
-        ))}
-      </div>
+        {slides.map((item, position) => {
+          const isClone = position >= count
+          const itemIndex = position % count
 
-      <VisuallyHidden aria-live={rotating ? 'off' : 'polite'}>
-        {`Posición ${index + 1} de ${pageCount}`}
-      </VisuallyHidden>
+          return (
+            <div
+              key={`${getKey(item)}-${position}`}
+              className={styles.item}
+              role="group"
+              aria-roledescription="diapositiva"
+              aria-label={`${itemIndex + 1} de ${count}`}
+              aria-hidden={isClone || undefined}
+            >
+              {renderItem(item, itemIndex)}
+            </div>
+          )
+        })}
+      </div>
 
       <div className={styles.toolbar}>
         <div className={styles.dots}>
-          {Array.from({ length: pageCount }, (_, position) => (
+          {Array.from({ length: count }, (_, position) => (
             <button
               key={position}
               type="button"
-              className={cn(
-                styles.dot,
-                position === index && styles.dotActive,
-              )}
+              className={cn(styles.dot, position === index && styles.dotActive)}
               onClick={() => goTo(position)}
-              aria-label={`Ir a la posición ${position + 1} de ${pageCount}`}
+              aria-label={`Ir al trabajo ${position + 1} de ${count}`}
               aria-current={position === index ? 'true' : undefined}
             />
           ))}
@@ -167,7 +138,7 @@ export default function Carousel({
               type="button"
               className={styles.control}
               onClick={prev}
-              disabled={!canPrev}
+              disabled={!canToggle}
               aria-label={labels.previous}
             >
               <Icon name="chevronLeft" size={18} />
@@ -176,7 +147,7 @@ export default function Carousel({
               type="button"
               className={styles.control}
               onClick={next}
-              disabled={!canNext}
+              disabled={!canToggle}
               aria-label={labels.next}
             >
               <Icon name="chevronRight" size={18} />
