@@ -76,6 +76,9 @@
   --dur-fast: 140ms;
   --dur-base: 240ms;
   --dur-slow: 520ms;
+  /* Espejo de src/utils/motion.js: entradas del hero y por scroll */
+  --dur-hero: 650ms;
+  --dur-reveal: 600ms;
 
   /* Capas */
   --z-header: 60;

@@ -90,12 +90,17 @@ Los módulos pueden usar valores intermedios (0.85rem, 1.15rem) cuando el ritmo 
 
 ### 2.6 Movimiento
 
-| Token | Valor |
-|---|---|
-| `--ease-out` | `cubic-bezier(.22,.61,.36,1)` |
-| `--dur-fast` | `160ms` |
-| `--dur-base` | `260ms` |
-| `--dur-slow` | `480ms` |
+Estos tokens son la fuente de verdad; `src/utils/motion.js` los espeja en segundos para `motion`.
+
+| Token | Valor | Uso |
+|---|---|---|
+| `--ease-out` | `cubic-bezier(.22, 1, .36, 1)` | Entradas y cambios de estado |
+| `--ease-stamp` | `cubic-bezier(.34, 1.45, .64, 1)` | Sello: cae y se asienta (hero, `Stamp`) |
+| `--dur-fast` | `140ms` | Micro-interacciones |
+| `--dur-base` | `240ms` | Hover, foco, apertura del drawer |
+| `--dur-slow` | `520ms` | Contenido que se asienta |
+| `--dur-hero` | `650ms` | Líneas del título del hero |
+| `--dur-reveal` | `600ms` | Entradas por scroll |
 
 ### 2.7 Capas
 
@@ -234,7 +239,7 @@ Variantes:
 
 Tamaños: `sm` (2.4rem / `.7rem`), `md`, `lg` (3.15rem / `.8rem`).
 
-Micro-interacción: el icono de la derecha se desplaza `2px` en hover; el botón baja `1px` en `:active`.
+Micro-interacción: en hover el botón sube `2px` y en pulsación se escala a `0.985` (`motion`, variantes `press` en `src/utils/motion.js`); `:active` agrega el borde interno de tinta.
 
 ### 5.2 Navbar
 
@@ -247,7 +252,7 @@ Micro-interacción: el icono de la derecha se desplaza `2px` en hover; el botón
 
 - Ancho `min(24rem, 90vw)`, alto completo, borde izquierdo.
 - Backdrop `rgba(0,0,0,.62)` + `blur(4px)`.
-- Entrada: `slideIn` de 260 ms + `fadeIn` del backdrop.
+- Entrada: panel de `x: 100% → 0` (240 ms) y backdrop en `opacity`; salida en 180 ms, gestionada con `AnimatePresence`.
 - Links serif de `1.5rem` con numeración `01–04` en latón `.62rem`.
 - CTA full-width al pie + tagline de marca.
 
@@ -318,7 +323,7 @@ Micro-interacción: el icono de la derecha se desplaza `2px` en hover; el botón
 |---|---|
 | Hover | Borde latón al 35–40 %, texto latón suave, desplazamientos de 1–2 px |
 | Focus visible | `outline: 2px solid var(--color-focus)`, `outline-offset: 3px` |
-| Active | `translateY(1px)` en botones |
+| Active | `whileTap` a 0.985 en botones (motion) + borde interno |
 | Disabled | `opacity: .35` + `cursor: not-allowed` (flechas del carrusel) |
 | Activo (nav) | Subrayado latón + `aria-current="true"` |
 | Selección de texto | Fondo latón, texto `--color-accent-ink` |
@@ -330,11 +335,14 @@ Hover solo tiene sentido con puntero: los efectos no dependen de `:hover` para f
 
 ## 7. Movimiento
 
-- Duración estándar `260ms` con `--ease-out`; entradas cortas `160ms`; desplazamientos largos `480ms`.
-- Animaciones existentes: entrada del drawer, apertura del acordeón, subrayado del nav, dots, hover de cards.
-- **No hay autoplay** en el carrusel (decisión de accesibilidad y performance).
-- `prefers-reduced-motion: reduce` desactiva scroll suave y reduce todas las transiciones/animaciones a ~0.
-- El scroll suave se define en `html` y también se anula con reduced motion.
+- Librería: **`motion`** (`motion/react`), única dependencia de animación. Se monta con `LazyMotion + domAnimation` y componentes `m`, así no se cargan layout ni drag.
+- Configuración global: `MotionProvider` (`src/components/ui/MotionProvider`) con `MotionConfig reducedMotion="user"`.
+- Fuente única: `src/utils/motion.js` define duraciones, curvas y variantes. Prohibido hardcodear tiempos en los componentes.
+- Solo se animan `opacity` y `transform`. El acordeón usa `grid-template-rows: 0fr → 1fr` (no anima `height`).
+- Entradas por scroll: un `Reveal` por encabezado de sección y un `Stagger` por grupo de filas o tarjetas, siempre `viewport={{ once: true, amount: .2 }}`.
+- Movimiento que responde a la acción: drawer (`AnimatePresence`), acordeón, subrayado del nav, flechas y hover de CTAs.
+- El carrusel de cortes es un marquee continuo con `requestAnimationFrame`: pausa en hover, foco y arrastre, y se detiene con `prefers-reduced-motion`.
+- `prefers-reduced-motion: reduce` neutraliza las transiciones CSS en `global.css` y motion omite los desplazamientos, conservando solo el fundido.
 
 ---
 
@@ -374,16 +382,17 @@ Hover solo tiene sentido con puntero: los efectos no dependen de `:hover` para f
 
 ---
 
-## 10. Placeholders de imagen
+## 10. Imágenes
 
-Mientras no existan fotos reales:
+Las fotos están incorporadas: viven en `src/components/trabajos/` como **WebP** y se importan desde `content/` (Vite las hashea y falla el build si falta alguna).
 
-- **Hero:** rayas diagonales latón + monograma “F”. Al setear `hero.image.src`, la foto reemplaza el placeholder sin tocar CSS. La foto del barbero usa el mismo patrón con sus iniciales.
-- **Cortes:** degradé radial por `--tone`, velo inferior y número editorial.
+- **Hero:** foto del salón con degradé oscuro encima. Si el archivo falla, cae al placeholder de rayas latón + monograma.
+- **Barbero:** foto real con fallback a las iniciales.
+- **Cortes:** `<img loading="lazy">` dentro de un marco `4:5` con `object-fit: cover`; el `--tone` de cada corte queda de fondo mientras carga.
 
 Tones actuales (`content/haircuts.js`): `#3b3024`, `#2f3336`, `#36302f`, `#3d3527`, `#332a26`, `#2b3230`, `#3a2d23`.
 
-Al incorporar fotos: mantener `aspect-ratio`, agregar `width`/`height`, `loading="lazy"` (excepto hero) y `alt` descriptivo.
+Reglas al reemplazar una foto: WebP, lado mayor ≤ 1400 px (1920 px el banner), `aspect-ratio` + `width`/`height` para CLS 0, `loading="lazy"` salvo el hero y `alt` descriptivo.
 
 ---
 
@@ -405,7 +414,7 @@ Al incorporar fotos: mantener `aspect-ratio`, agregar `width`/`height`, `loading
 
 ## 12. Anti-patrones evitados
 
-- ❌ Librerías de carrusel, animación o UI para problemas que CSS resuelve.
+- ❌ Librerías de animación para lo que CSS resuelve. Excepción razonada: `motion` como sistema único de coreografía (§7); no se agregan más librerías de motion.
 - ❌ Colores hardcodeados en componentes.
 - ❌ Textos de negocio dentro de JSX.
 - ❌ `!important`, `z-index: 9999` o `position: absolute` sin contenedor relativo.

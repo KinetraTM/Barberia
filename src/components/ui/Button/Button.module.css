@@ -21,9 +21,9 @@
     color var(--dur-base) var(--ease-out);
 }
 
-/* Al presionar, tinta que se hunde en el papel en vez del hundimiento genérico */
+/* Al presionar, tinta que se hunde en el papel. El desplazamiento lo hace
+   motion (whileTap) para no duplicar transformaciones. */
 .root:active {
-  transform: scale(0.97);
   box-shadow: inset 0 0 0 1px currentColor;
 }
 

@@ -1,3 +1,5 @@
+import { m } from 'motion/react'
+import { press } from '@/utils/motion'
 import { cn } from '@/utils/cn'
 import Icon from '../Icon/Icon'
 import styles from './Button.module.css'
@@ -16,7 +18,7 @@ export default function Button({
   className,
   ...rest
 }) {
-  const Component = href ? 'a' : 'button'
+  const Component = href ? m.a : m.button
 
   return (
     <Component
@@ -27,6 +29,7 @@ export default function Button({
         fullWidth && styles.fullWidth,
         className,
       )}
+      {...press}
       {...(href ? { href } : { type: 'button' })}
       {...rest}
     >

@@ -11,7 +11,7 @@ Documento de referencia del sistema. Describe cómo está organizado el proyecto
 Landing page de una sola vista para una barbería. Objetivo único: **convertir visitas en reservas** (WhatsApp / teléfono) y visitas al local.
 
 - **Stack:** React 19 + Vite 8 + CSS Modules (JavaScript, sin TypeScript).
-- **Sin dependencias de runtime extra:** no hay router, librería de UI, carrusel, animación ni estado global.
+- **Dependencias de runtime mínimas:** sólo `react`, `react-dom` y `motion` (animación). No hay router, librería de UI, carrusel ni estado global.
 - **Contenido desacoplado:** todos los textos, precios, horarios e imágenes viven en `src/content/`.
 - **Preparada para crecer:** la estructura permite agregar páginas, reserva online o una segunda sede sin reescribir componentes.
 
@@ -31,6 +31,7 @@ Landing page de una sola vista para una barbería. Objetivo único: **convertir 
 | Estado global | Ninguno | Todo el estado es local (header, drawer, carrusel, acordeón) |
 | Alias de imports | `@` → `src` | Evita rutas relativas frágiles (`../../..`) |
 | Lint | oxlint | Ya configurado en el proyecto |
+| Animación | `motion` 14 (`motion/react`) | Sistema único de coreografía con `LazyMotion + domAnimation` y `MotionConfig reducedMotion="user"`. Los tiempos viven en `utils/motion.js` |
 
 ### Convención de imports
 
@@ -94,8 +95,7 @@ Prohibiciones:
 francobarberia/
 ├─ public/
 │  ├─ favicon.svg               # monograma "F"
-│  ├─ robots.txt
-│  └─ images/                   # fotos reales (vacía por ahora)
+│  └─ robots.txt
 ├─ src/
 │  ├─ App.jsx                   # composition root: shell + pasaje de datos
 │  ├─ main.jsx                  # bootstrap de React
@@ -114,6 +114,8 @@ francobarberia/
 │  │  │  ├─ Container/
 │  │  │  ├─ Icon/
 │  │  │  ├─ Logo/
+│  │  │  ├─ MotionProvider/       # LazyMotion + MotionConfig global
+│  │  │  ├─ Reveal/               # Reveal, Stagger, StaggerItem
 │  │  │  ├─ Section/
 │  │  │  ├─ SectionHeading/
 │  │  │  ├─ VisuallyHidden/
@@ -150,7 +152,8 @@ francobarberia/
 │  │  ├─ asset.js
 │  │  ├─ cn.js
 │  │  ├─ format.js
-│  │  └─ links.js
+│  │  ├─ links.js
+│  │  └─ motion.js               # duraciones, curvas y variantes
 │  └─ services/
 │     └─ README.md              # frontera de I/O (vacía a propósito)
 ├─ index.html                   # meta, OG y JSON-LD
@@ -274,6 +277,9 @@ Frontera de I/O deliberadamente vacía. Cuando se agregue formulario o reserva:
 | `Icon` | `name`, `size`, `title` | Set inline; marcas con relleno |
 | `Logo` | `href`, `name`, `sub`, `monogram`, `onClick` | Marca textual reutilizable |
 | `VisuallyHidden` | `as`, `...rest` | Texto solo para lectores de pantalla |
+| `MotionProvider` | `children` | `LazyMotion(domAnimation)` + `MotionConfig reducedMotion="user"`. Se monta una vez en `App.jsx` |
+| `Reveal` | `as`, `variant` (`reveal`/`fade`), `amount`, `delay` | Entrada por scroll, `once: true`. Renderiza el tag pedido |
+| `Stagger` / `StaggerItem` | `as`, `amount` / `as` | Grupo escalonado: un `Stagger` por grupo, no por elemento |
 
 Los imports pueden hacerse desde `@/components/ui` (barrel) o por ruta directa.
 
@@ -391,9 +397,9 @@ Pendiente: auditoría automatizada (axe/Lighthouse) con contenido definitivo.
 
 ## 12. Performance y SEO
 
-- Bundle: ~254 kB JS (80 kB gzip) y ~27 kB CSS (6 kB gzip) en producción.
-- Sin librerías de terceros: el costo es React + código propio.
-- Imágenes: `loading="eager"` solo en hero; el resto `lazy` cuando se agreguen fotos. Usar `width`/`height` o `aspect-ratio` para CLS 0.
+- Bundle: ~350 kB JS (115 kB gzip) y ~27 kB CSS (6.4 kB gzip) en producción. De ese total, `motion` aporta ~32 kB gzip.
+- Dependencias de runtime: React + `motion`. Nada más.
+- Imágenes: 9 WebP (~1.1 MB en total; banner 170 kB). `eager` solo en el hero, el resto `lazy` con `width`/`height` + `aspect-ratio` para CLS 0.
 - `index.html` incluye `lang="es"`, meta description, Open Graph, Twitter card, `theme-color` y JSON-LD `HairSalon`.
 - `public/robots.txt` con allow total.
 - Mapa sin iframe (no bloquea render ni instala cookies).
@@ -423,7 +429,7 @@ Pendiente: `og-image.jpg`, favicon de alta resolución, auditoría Lighthouse co
 ### Siguientes pasos recomendados
 
 1. Reemplazar datos de ejemplo en `content/site.config.js` y `content/*`.
-2. Agregar fotos en `public/images/` y setear `hero.image.src` + `tone` por corte.
+2. Las fotos viven en `src/components/trabajos/` (WebP) y se importan desde `content/hero.js` y `content/haircuts.js`.
 3. Generar `og-image.jpg` (1200×630) y `og:image` en `index.html`.
 4. Correr Lighthouse y axe; validar 320 px y tablet real.
 5. Si se aprueba reserva online: crear `services/bookingService.js` + `features/booking/` y montar router.
@@ -443,7 +449,8 @@ Pendiente: `og-image.jpg`, favicon de alta resolución, auditoría Lighthouse co
 | Sin tests | Regresiones en hooks | Priorizar tests de `useCarousel`, `format` y `links` (Vitest) si el proyecto crece |
 | Breakpoints literales | Repetición de valores | Convención documentada; `postcss-custom-media` si molesta |
 | Migración a TS | Refactors costosos si se posterga mucho | Estructura ya tipable por archivo; migrar por capas |
-| Autoplay/animaciones futuras | Accesibilidad | Cualquier animación debe respetar `useReducedMotion` |
+| Animaciones | Accesibilidad y performance | `MotionConfig reducedMotion="user"` + `useReducedMotion` en el marquee; sólo `opacity`/`transform` |
+| Peso de imágenes | Carga inicial | `baner-barberia.jpg` ~1.85 MB: convertir a WebP (~250 kB) antes de publicar |
 
 ---
 
@@ -472,7 +479,7 @@ Pendiente: `og-image.jpg`, favicon de alta resolución, auditoría Lighthouse co
 
 ### Agregar fotos reales
 
-1. Copiar archivos a `public/images/`.
-2. Hero: setear `hero.image.src`.
-3. Cortes: agregar `image` al item y renderizar `<img>` en `CutCard` (mismo patrón que el hero).
-4. Mantener `aspect-ratio` y textos alternativos descriptivos.
+1. Guardar el archivo en `src/components/trabajos/` en **WebP**, con el lado mayor a 1400 px (1920 px para el banner).
+2. Importarlo donde corresponde: `content/hero.js` (hero y presentación) o `content/haircuts.js` (cortes).
+3. Pasar el import a la propiedad `image`/`src`. Nunca usar rutas strings a `public/`: si el archivo falta, el build lo detecta.
+4. Mantener `aspect-ratio`, `width`/`height`, `loading="lazy"` (excepto el hero) y `alt` descriptivo.

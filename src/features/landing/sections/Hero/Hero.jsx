@@ -1,10 +1,18 @@
 import { useState } from "react";
+import { m } from "motion/react";
 import { site } from "@/content/site.config";
 import { hero } from "@/content/hero";
 import { bookingHref } from "@/content/booking";
 import Button from "@/components/ui/Button/Button";
 import Container from "@/components/ui/Container/Container";
 import Icon from "@/components/ui/Icon/Icon";
+import Reveal from "@/components/ui/Reveal/Reveal";
+import {
+  heroMedia,
+  heroMeta,
+  heroSequence,
+  stampLine,
+} from "@/utils/motion";
 import styles from "./Hero.module.css";
 
 const { address } = site.contact;
@@ -20,7 +28,12 @@ function HeroMedia() {
 
   return (
     <div className={styles.banner}>
-      <div className={styles.bannerMedia}>
+      <m.div
+        className={styles.bannerMedia}
+        variants={heroMedia}
+        initial="hidden"
+        animate="visible"
+      >
         {failed || !image.src ? (
           <div className={styles.placeholder} aria-hidden="true">
             <span className={styles.monogram}>{site.monogram}</span>
@@ -32,25 +45,34 @@ function HeroMedia() {
             onError={() => setFailed(true)}
           />
         )}
-      </div>
+      </m.div>
 
       <div className={styles.shade} aria-hidden="true" />
 
       <Container className={styles.bannerInner}>
-        <div className={styles.bannerContent}>
-          <p className={styles.eyebrow}>{hero.eyebrow}</p>
+        <m.div
+          className={styles.bannerContent}
+          variants={heroSequence}
+          initial="hidden"
+          animate="visible"
+        >
+          <m.p variants={stampLine} className={styles.eyebrow}>
+            {hero.eyebrow}
+          </m.p>
 
           <h1 id="hero-title" className={styles.title}>
             {hero.titleLines.map((line) => (
-              <span key={line} className={styles.line}>
+              <m.span key={line} className={styles.line} variants={stampLine}>
                 {line}
-              </span>
+              </m.span>
             ))}
           </h1>
 
-          <p className={styles.bannerLead}>{hero.lead}</p>
+          <m.p variants={stampLine} className={styles.bannerLead}>
+            {hero.lead}
+          </m.p>
 
-          <div className={styles.actions}>
+          <m.div variants={stampLine} className={styles.actions}>
             <Button
               href={bookingHref}
               target="_blank"
@@ -66,10 +88,15 @@ function HeroMedia() {
             >
               {hero.secondaryCta.label}
             </Button>
-          </div>
-        </div>
+          </m.div>
+        </m.div>
 
-        <div className={styles.bannerMeta}>
+        <m.div
+          className={styles.bannerMeta}
+          variants={heroMeta}
+          initial="hidden"
+          animate="visible"
+        >
           <p className={styles.overlayEyebrow}>{image.eyebrow}</p>
           <ul className={styles.overlayMeta}>
             <li>
@@ -81,7 +108,7 @@ function HeroMedia() {
               {scheduleLine}
             </li>
           </ul>
-        </div>
+        </m.div>
       </Container>
     </div>
   );
@@ -94,7 +121,7 @@ export function BarberAbout() {
   const initials = `${barber.name.charAt(0)}${barber.surname.charAt(0)}`;
 
   return (
-    <div className={styles.about}>
+    <Reveal className={styles.about}>
       <div className={styles.aboutMedia}>
         {failed ? (
           <span className={styles.aboutMonogram} aria-hidden="true">
@@ -104,6 +131,8 @@ export function BarberAbout() {
           <img
             src={image.src}
             alt={`${barber.name} ${barber.surname}, ${barber.role}`}
+            loading="lazy"
+            decoding="async"
             onError={() => setFailed(true)}
           />
         )}
@@ -129,7 +158,7 @@ export function BarberAbout() {
           {addressLine}
         </a>
       </div>
-    </div>
+    </Reveal>
   );
 }
 
