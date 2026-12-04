@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { cn } from '@/utils/cn'
 import Icon from '@/components/ui/Icon/Icon'
 import { useCarousel } from '@/hooks/useCarousel'
@@ -30,14 +30,31 @@ export default function Carousel({
 }) {
   const count = items?.length ?? 0
   const rootRef = useRef(null)
+  const interactionTimer = useRef(0)
   const [playing, setPlaying] = useState(true)
-  const [hovered, setHovered] = useState(false)
-  const [focused, setFocused] = useState(false)
+  const [interacting, setInteracting] = useState(false)
   const [onScreen, setOnScreen] = useState(false)
   const [tabVisible, setTabVisible] = useState(() => !document.hidden)
 
+  const markInteraction = useCallback(() => {
+    setInteracting(true)
+    window.clearTimeout(interactionTimer.current)
+    interactionTimer.current = window.setTimeout(
+      () => setInteracting(false),
+      2000,
+    )
+  }, [])
+
+  useEffect(() => () => window.clearTimeout(interactionTimer.current), [])
+
+  const togglePlaying = () => {
+    setPlaying((current) => !current)
+    window.clearTimeout(interactionTimer.current)
+    setInteracting(false)
+  }
+
   const { trackRef, index, next, prev, goTo, beginDrag } = useCarousel(count, {
-    paused: !playing || hovered || focused,
+    paused: !playing || interacting,
     active: onScreen && tabVisible,
   })
 
@@ -60,10 +77,6 @@ export default function Carousel({
       document.removeEventListener('visibilitychange', onVisibilityChange)
   }, [])
 
-  const handleBlur = (event) => {
-    if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false)
-  }
-
   if (!items || count === 0) return null
 
   const slides = [...items, ...items]
@@ -73,10 +86,8 @@ export default function Carousel({
     <div
       ref={rootRef}
       className={cn(styles.root, className)}
-      onPointerEnter={() => setHovered(true)}
-      onPointerLeave={() => setHovered(false)}
-      onFocus={() => setFocused(true)}
-      onBlur={handleBlur}
+      onPointerDown={markInteraction}
+      onKeyDown={markInteraction}
     >
       <div
         ref={trackRef}
@@ -126,7 +137,7 @@ export default function Carousel({
             <button
               type="button"
               className={styles.control}
-              onClick={() => setPlaying((current) => !current)}
+              onClick={togglePlaying}
               aria-label={playing ? labels.pause : labels.play}
             >
               <Icon name={playing ? 'pause' : 'play'} size={18} />
