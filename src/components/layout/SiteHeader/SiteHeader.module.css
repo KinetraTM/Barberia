@@ -64,12 +64,14 @@
   transition: transform var(--dur-base) var(--ease-out);
 }
 
-.link:hover {
-  color: var(--color-text);
-}
+@media (hover: hover) and (pointer: fine) {
+  .link:hover {
+    color: var(--color-text);
+  }
 
-.link:hover::after {
-  transform: scaleX(1);
+  .link:hover::after {
+    transform: scaleX(1);
+  }
 }
 
 .linkActive {
@@ -99,8 +101,10 @@
     color var(--dur-base) var(--ease-out);
 }
 
-.menuButton:hover {
-  border-color: var(--color-text);
+@media (hover: hover) and (pointer: fine) {
+  .menuButton:hover {
+    border-color: var(--color-text);
+  }
 }
 
 @media (min-width: 1024px) {

@@ -77,9 +77,11 @@
     color var(--dur-base) var(--ease-out);
 }
 
-.social:hover {
-  border-color: var(--color-text);
-  color: var(--color-text);
+@media (hover: hover) and (pointer: fine) {
+  .social:hover {
+    border-color: var(--color-text);
+    color: var(--color-text);
+  }
 }
 
 .column {
@@ -110,10 +112,12 @@
   transition: color var(--dur-base) var(--ease-out);
 }
 
-.link:hover {
-  color: var(--color-accent);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+@media (hover: hover) and (pointer: fine) {
+  .link:hover {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
 }
 
 .plain {
@@ -136,8 +140,10 @@
   text-underline-offset: 0.2em;
 }
 
-.legalLink:hover {
-  color: var(--color-accent);
+@media (hover: hover) and (pointer: fine) {
+  .legalLink:hover {
+    color: var(--color-accent);
+  }
 }
 
 .bottom {
@@ -163,10 +169,28 @@
   transition: color var(--dur-base) var(--ease-out);
 }
 
-.backToTop:hover {
-  color: var(--color-accent);
+@media (hover: hover) and (pointer: fine) {
+  .backToTop:hover {
+    color: var(--color-accent);
+  }
 }
 
 .upIcon {
   transform: rotate(-90deg);
+}
+
+/* En táctil, cada link del pie necesita un área de toque cómoda. */
+@media (max-width: 767px) {
+  .link,
+  .legalLink,
+  .backToTop {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  .social {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
 }

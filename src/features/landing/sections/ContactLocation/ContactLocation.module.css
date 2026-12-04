@@ -57,9 +57,11 @@
     color var(--dur-base) var(--ease-out);
 }
 
-.directions:hover {
-  background-color: var(--color-accent);
-  color: var(--color-accent-ink);
+@media (hover: hover) and (pointer: fine) {
+  .directions:hover {
+    background-color: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
 }
 
 /* Mapa embebido: ocupa el alto disponible y se tiñe con la paleta */

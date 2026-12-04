@@ -38,9 +38,11 @@
   color: var(--color-accent-ink);
 }
 
-.primary:hover {
-  border-color: var(--color-accent-soft);
-  background-color: var(--color-accent-soft);
+@media (hover: hover) and (pointer: fine) {
+  .primary:hover {
+    border-color: var(--color-accent-soft);
+    background-color: var(--color-accent-soft);
+  }
 }
 
 .secondary {
@@ -49,10 +51,12 @@
   color: var(--color-text);
 }
 
-.secondary:hover {
-  border-color: var(--color-accent);
-  background-color: rgba(201, 168, 106, 0.08);
-  color: var(--color-accent-soft);
+@media (hover: hover) and (pointer: fine) {
+  .secondary:hover {
+    border-color: var(--color-accent);
+    background-color: rgba(201, 168, 106, 0.08);
+    color: var(--color-accent-soft);
+  }
 }
 
 .ghost {
@@ -63,9 +67,11 @@
   text-underline-offset: 0.28em;
 }
 
-.ghost:hover {
-  color: var(--color-accent-soft);
-  text-decoration-thickness: 2px;
+@media (hover: hover) and (pointer: fine) {
+  .ghost:hover {
+    color: var(--color-accent-soft);
+    text-decoration-thickness: 2px;
+  }
 }
 
 /* Tamaños */

@@ -214,7 +214,7 @@ Se escriben literales en cada módulo (CSS Modules no admite variables en `@medi
 |---|---|---|
 | base | 320–639 | 1 columna, menú hamburguesa, cards 1:1 |
 | `sm` | 640px | CTA del header, carrusel 2-up, footer 2 col, cards 4:5 |
-| `md` | 768px | Flechas del carrusel |
+| `md` | 768px | Flechas del carrusel (en móvil también: los dots se ocultan) |
 | `lg` | 1024px | Nav completa, hero/servicios/contacto en 2 col, “Est. 2015” vertical |
 | `xl` | 1280px | Solo referencia de ancho máximo |
 
@@ -259,11 +259,12 @@ Micro-interacción: en hover el botón sube `2px` y en pulsación se escala a `0
 ### 5.4 Hero
 
 - Banner full-bleed con foto de fondo (`object-fit: cover`), degradé oscuro y alto responsive `clamp(560px, 88svh, 820px)`.
+- En ≤639 px el encuadre se corre a `object-position: 68% 45%` para que el barbero entre en el recorte vertical.
 - Todo el texto del hero va superpuesto al pie del banner: eyebrow con guion latón, título en Bevan, lead y CTAs.
 - Fila inferior con eyebrow latón-soft y datos de dirección/horarios con iconos `pin` / `clock`. Se derivan de `site.contact` y `site.hours`.
 - Debajo del banner se renderiza el `SiteHeader` sticky y, después, el bloque “El barbero y el lugar” dentro de un `Container`.
 - Placeholder: rayas diagonales latón al 14 % + monograma al 60 %.
-- Bloque “El barbero y el lugar”: foto (`380px` de ancho y `400px` de alto desde `md`) y copy a la derecha.
+- Bloque “El barbero y el lugar”: copy a la izquierda y foto de 500 px de alto a la derecha desde `md`. En una columna (≤767 px) se apila con el copy primero y la foto mantiene su proporción `3 / 4` (máx. `28rem`, centrada).
 
 ### 5.5 Cards de cortes
 
@@ -280,7 +281,7 @@ Micro-interacción: en hover el botón sube `2px` y en pulsación se escala a `0
 - Track `overflow-x: auto` + `scroll-snap-type: x mandatory`, sin scrollbar visible.
 - Gap `1.25rem`; 1 card / 2 (640 px) / 3 (1024 px).
 - Toolbar inferior: dots a la izquierda; pausa/reanudar y flechas a la derecha.
-- Flechas circulares de `2.75rem` visibles desde 768 px; pausa/reanudar siempre visible (el movimiento debe poder detenerse en móvil).
+- Flechas circulares de `2.75rem` en todos los anchos. En móvil (≤767 px) reemplazan a los dots, que se ocultan por ser demasiado chicos para el dedo.
 - Dot inactivo `.45rem` gris; activo se estira a `1.5rem` y toma latón.
 - Autoplay controlado: avanza una página cada 6 s, se pausa en hover, foco, pestaña oculta y fuera de pantalla, y se apaga con `prefers-reduced-motion`.
 - Flechas con borde tenue; hover latón; `disabled` al 35 %.

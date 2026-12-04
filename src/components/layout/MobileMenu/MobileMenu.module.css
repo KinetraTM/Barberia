@@ -48,8 +48,10 @@
   transition: border-color var(--dur-base) var(--ease-out);
 }
 
-.close:hover {
-  border-color: var(--color-text);
+@media (hover: hover) and (pointer: fine) {
+  .close:hover {
+    border-color: var(--color-text);
+  }
 }
 
 .list {
@@ -67,8 +69,10 @@
   transition: color var(--dur-base) var(--ease-out);
 }
 
-.link:hover {
-  color: var(--color-accent);
+@media (hover: hover) and (pointer: fine) {
+  .link:hover {
+    color: var(--color-accent);
+  }
 }
 
 .footer {

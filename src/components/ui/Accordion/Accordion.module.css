@@ -24,8 +24,10 @@
   transition: color var(--dur-base) var(--ease-out);
 }
 
-.trigger:hover {
-  color: var(--color-accent);
+@media (hover: hover) and (pointer: fine) {
+  .trigger:hover {
+    color: var(--color-accent);
+  }
 }
 
 .question {
